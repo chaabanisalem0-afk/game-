@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>موقع ريان الرسمي</title>
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      background: #0b0e1a;
+      font-family: "Tajawal", sans-serif;
+      direction: rtl;
+      color: #fff;
+    }
+
+    header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 16px;
+      text-align: center;
+      font-size: 28px;
+      font-weight: bold;
+      color: #60a5fa;
+      z-index: 10;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+      backdrop-filter: blur(6px);
+      user-select: none;
+    }
+
+    #controls {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 11;
+    }
+
+    button {
+      background: rgba(255,255,255,0.1);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.2);
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.3s;
+      backdrop-filter: blur(4px);
+    }
+
+    button:hover {
+      background: rgba(255,255,255,0.3);
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 0;
+    }
+  </style>
+</head>
+<body>
+  <header>موقع ريان الرسمي</header>
+
+  <div id="controls">
+    <button id="colorBtn">🎨 الألوان / مسح</button>
+  </div>
+
+  <canvas id="canvas"></canvas>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    let width, height;
+    let particles = [];
+
+    function resize() {
+      width = canvas.width = innerWidth;
+      height = canvas.height = innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    class Particle {
+      constructor(x, y, color) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.size = Math.random() * 10 + 5;
+        this.life = 1;
+        this.vx = (Math.random() - 0.5) * 3;
+        this.vy = (Math.random() - 0.5) * 3;
+      }
+      update() {
+        this.x += this.vx;
+        this.y += this.vy;
+        this.life -= 0.02;
+      }
+      draw(ctx) {
+        const grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size * 5);
+        grad.addColorStop(0, this.color);
+        grad.addColorStop(1, "transparent");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size * 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // مجموعات الألوان
+    const colorSets = [
+      ["#60a5fa", "#34d399", "#f87171", "#facc15", "#a78bfa", "#fb7185"],
+      ["#ff5f6d", "#ffc371", "#ff9966", "#ff3cac", "#784ba0", "#2b86c5"],
+      ["#11998e", "#38ef7d", "#56ab2f", "#a8e063", "#00b09b", "#96c93d"],
+      ["#8360c3", "#2ebf91", "#1e3c72", "#2a5298", "#6a11cb", "#2575fc"]
+    ];
+    let colors = colorSets[0];
+
+    function spawnParticles(x, y) {
+      for (let i = 0; i < 8; i++) {
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        particles.push(new Particle(x, y, color));
+      }
+    }
+
+    document.addEventListener("mousemove", e => spawnParticles(e.clientX, e.clientY));
+    document.addEventListener("touchmove", e => {
+      const t = e.touches[0];
+      spawnParticles(t.clientX, t.clientY);
+    });
+
+    function animate() {
+      ctx.fillStyle = "rgba(11,14,26,0.2)";
+      ctx.fillRect(0, 0, width, height);
+      particles.forEach((p, i) => {
+        p.update();
+        p.draw(ctx);
+        if (p.life <= 0) particles.splice(i, 1);
+      });
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+
+    // زر تغيير الألوان أو المسح
+    const btn = document.getElementById("colorBtn");
+    let colorIndex = 0;
+
+    btn.addEventListener("click", () => {
+      colorIndex = (colorIndex + 1) % colorSets.length;
+      colors = colorSets[colorIndex];
+    });
+
+    // ضغط مزدوج لمسح الشاشة
+    btn.addEventListener("dblclick", () => {
+      particles = [];
+      ctx.clearRect(0, 0, width, height);
+    });
+  </script>
+</body>
+</html>
